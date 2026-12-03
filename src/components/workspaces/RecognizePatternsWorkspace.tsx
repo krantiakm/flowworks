@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Link2, Plus, Sparkles } from 'lucide-react';
+import { Link2, Plus, Sparkles } from 'lucide-react';
 import { PATTERN_PROMPTS } from '../../content/patterns';
 import { getActiveGoal } from '../../services/storage';
 import type {
@@ -35,16 +35,12 @@ interface RecognizePatternsWorkspaceProps {
     patternId: string,
     updater: (prev: GoalPatternLink | undefined) => GoalPatternLink | null,
   ) => void;
-  onBack: () => void;
-  onContinue: () => void;
 }
 
 export function RecognizePatternsWorkspace({
   record,
   onUpdatePattern,
   onUpsertGoalPatternLink,
-  onBack,
-  onContinue,
 }: RecognizePatternsWorkspaceProps) {
   const activeGoal = getActiveGoal(record);
   const [category, setCategory] = useState<'All' | PatternPrompt['category']>('All');
@@ -77,10 +73,6 @@ export function RecognizePatternsWorkspace({
   const allPatterns = [...customPatterns, ...PATTERN_PROMPTS];
   const filtered =
     category === 'All' ? allPatterns : allPatterns.filter((p) => p.category === category);
-
-  const activeGoalLinks = activeGoal
-    ? record.goalPatternLinks.filter((l) => l.goalId === activeGoal.id)
-    : [];
 
   const handleAddCustomPattern = (e: React.FormEvent) => {
     e.preventDefault();
@@ -394,22 +386,6 @@ export function RecognizePatternsWorkspace({
             </article>
           );
         })}
-      </div>
-
-      <div className="fw-stage-footer">
-        <button type="button" className="fw-btn" onClick={onBack}>
-          <ArrowLeft size={15} />
-          Make concrete
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <span style={{ fontSize: 13, color: 'var(--ink-secondary)' }}>
-            {activeGoalLinks.length} {activeGoalLinks.length === 1 ? 'pattern' : 'patterns'} linked to active goal
-          </span>
-          <button id="btn-patterns-continue" type="button" className="fw-btn fw-btn-primary" onClick={onContinue}>
-            Find an approach
-            <ArrowRight size={15} />
-          </button>
-        </div>
       </div>
     </section>
   );

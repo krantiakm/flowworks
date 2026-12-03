@@ -1,31 +1,32 @@
-import { Check, FolderOpen, PanelRight, Shield } from 'lucide-react';
+import { Check, Layers, Shield } from 'lucide-react';
 import { VulcanMark } from './VulcanMark';
 import { getActiveGoal } from '../services/storage';
 import type { ParticipantRecord, WorkspaceId } from '../types/flowworks';
 
-const WORKSPACE_STEPS: Array<{ id: WorkspaceId; number: number; shortLabel: string; title: string }> = [
-  { id: 'explore', number: 1, shortLabel: 'Explore life', title: 'Explore your life' },
-  { id: 'discover', number: 2, shortLabel: 'Possibilities', title: 'Discover possibilities' },
-  { id: 'concrete', number: 3, shortLabel: 'Make concrete', title: 'Make a goal concrete' },
-  { id: 'patterns', number: 4, shortLabel: 'Patterns', title: 'Recognize patterns' },
-  { id: 'approach', number: 5, shortLabel: 'Approach', title: 'Find an approach' },
-  { id: 'compose', number: 6, shortLabel: 'Compose 2027', title: 'Compose the year' },
+export const WORKSPACE_STEPS: Array<{ id: WorkspaceId; number: number; shortLabel: string }> = [
+  { id: 'explore', number: 1, shortLabel: 'Life' },
+  { id: 'discover', number: 2, shortLabel: 'Ideas' },
+  { id: 'concrete', number: 3, shortLabel: 'Shape' },
+  { id: 'patterns', number: 4, shortLabel: 'Patterns' },
+  { id: 'approach', number: 5, shortLabel: 'Approach' },
+  { id: 'compose', number: 6, shortLabel: '2027' },
 ];
 
 interface TopBarProps {
   record: ParticipantRecord;
   onSelectWorkspace: (id: WorkspaceId) => void;
   onOpenUtility: () => void;
-  onToggleMobileCanvas: () => void;
+  onOpenCanvas: () => void;
 }
 
 export function TopBar({
   record,
   onSelectWorkspace,
   onOpenUtility,
-  onToggleMobileCanvas,
+  onOpenCanvas,
 }: TopBarProps) {
   const activeGoal = getActiveGoal(record);
+  const currentIdx = WORKSPACE_STEPS.findIndex((s) => s.id === record.currentWorkspace);
 
   const isStepComplete = (id: WorkspaceId): boolean => {
     switch (id) {
@@ -47,19 +48,22 @@ export function TopBar({
   return (
     <header className="fw-topbar">
       <div className="fw-topbar-inner">
-        <div className="fw-brand" style={{ alignItems: 'center' }}>
+        <button
+          type="button"
+          className="fw-brand"
+          onClick={() => onSelectWorkspace('explore')}
+          aria-label="Flowworks home"
+        >
           <VulcanMark size={32} variant="badge" />
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-            <span className="fw-brand-mark" style={{ fontSize: 19 }}>
-              Flowworks
-            </span>
-            <span className="fw-brand-tag" style={{ fontSize: 10 }}>
-              Vulcan · {record.planningYear}
+            <span className="fw-brand-mark">Flowworks</span>
+            <span className="fw-brand-tag">
+              Step {currentIdx + 1} of 6 · {record.planningYear}
             </span>
           </div>
-        </div>
+        </button>
 
-        <nav className="fw-rail" aria-label="Flowworks journey workspaces">
+        <nav className="fw-step-dots" aria-label="Journey steps">
           {WORKSPACE_STEPS.map((step) => {
             const active = record.currentWorkspace === step.id;
             const done = isStepComplete(step.id);
@@ -68,13 +72,11 @@ export function TopBar({
                 key={step.id}
                 id={`nav-workspace-${step.id}`}
                 type="button"
-                className={`fw-rail-step ${active ? 'is-active' : ''} ${done && !active ? 'is-done' : ''}`}
+                className={`fw-step-pill ${active ? 'is-active' : ''} ${done && !active ? 'is-done' : ''}`}
                 onClick={() => onSelectWorkspace(step.id)}
                 aria-current={active ? 'step' : undefined}
               >
-                <span className="fw-rail-num">
-                  {done && !active ? <Check size={12} strokeWidth={2.6} /> : step.number}
-                </span>
+                {done && !active && <Check size={12} strokeWidth={2.6} />}
                 <span>{step.shortLabel}</span>
               </button>
             );
@@ -83,24 +85,23 @@ export function TopBar({
 
         <div className="fw-topbar-actions">
           <button
-            id="btn-toggle-canvas"
+            id="btn-open-canvas"
             type="button"
-            className="fw-btn fw-btn-sm fw-mobile-canvas-toggle"
-            onClick={onToggleMobileCanvas}
+            className="fw-btn fw-btn-sm"
+            onClick={onOpenCanvas}
           >
-            <PanelRight size={15} />
-            Canvas
+            <Layers size={14} />
+            <span>Canvas ({record.goals.length})</span>
           </button>
           <button
             id="btn-save-privacy"
             type="button"
-            className="fw-btn fw-btn-sm"
+            className="fw-btn fw-btn-sm fw-btn-ghost"
             onClick={onOpenUtility}
-            title="Save backup, privacy controls, Vulcan export, or reset"
+            aria-label="Save backup and privacy controls"
+            title="Save, backup, and privacy"
           >
-            <Shield size={14} />
-            <span>Save & Privacy</span>
-            <FolderOpen size={14} style={{ opacity: 0.65 }} />
+            <Shield size={16} />
           </button>
         </div>
       </div>

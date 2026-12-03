@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { TopBar } from './components/TopBar';
+import { ArrowLeft, ArrowRight, FileDown } from 'lucide-react';
+import { TopBar, WORKSPACE_STEPS } from './components/TopBar';
 import { PersonalCanvas } from './components/PersonalCanvas';
 import { UtilityModal } from './components/UtilityModal';
 import { ExploreLifeWorkspace } from './components/workspaces/ExploreLifeWorkspace';
@@ -25,7 +26,6 @@ import type {
   LifeArea,
   ParticipantRecord,
   PatternEntry,
-  PlanRelationship,
   WorkspaceId,
   YearComposition,
 } from './types/flowworks';
@@ -33,7 +33,7 @@ import type {
 export default function App() {
   const [record, setRecord] = useState<ParticipantRecord>(() => loadRecord());
   const [utilityOpen, setUtilityOpen] = useState(false);
-  const [mobileCanvasOpen, setMobileCanvasOpen] = useState(false);
+  const [canvasOpen, setCanvasOpen] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   useEffect(() => {
@@ -42,9 +42,13 @@ export default function App() {
 
   const setWorkspace = (ws: WorkspaceId) => {
     setRecord((prev) => ({ ...prev, currentWorkspace: ws }));
-    setMobileCanvasOpen(false);
+    setCanvasOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const currentIdx = WORKSPACE_STEPS.findIndex((s) => s.id === record.currentWorkspace);
+  const prevStep = currentIdx > 0 ? WORKSPACE_STEPS[currentIdx - 1] : null;
+  const nextStep = currentIdx < WORKSPACE_STEPS.length - 1 ? WORKSPACE_STEPS[currentIdx + 1] : null;
 
   const handleUpdateReflections = (
     field: keyof ParticipantRecord['openingReflections'],
@@ -86,10 +90,7 @@ export default function App() {
   };
 
   const handleAddCustomArea = (area: LifeArea) => {
-    setRecord((prev) => ({
-      ...prev,
-      customAreas: [...prev.customAreas, area],
-    }));
+    setRecord((prev) => ({ ...prev, customAreas: [...prev.customAreas, area] }));
   };
 
   const handleAddInspirationGoal = (
@@ -124,12 +125,7 @@ export default function App() {
     makeActive: boolean,
   ) => {
     setRecord((prev) => {
-      const nextGoal = createGoalRecord({
-        areaIds,
-        title,
-        originalAspiration: title,
-        personalReason,
-      });
+      const nextGoal = createGoalRecord({ areaIds, title, originalAspiration: title, personalReason });
       return {
         ...prev,
         goals: [...prev.goals, nextGoal],
@@ -188,17 +184,6 @@ export default function App() {
     setRecord((prev) => ({ ...prev, yearComposition: updater(prev.yearComposition) }));
   };
 
-  const handleAddPlanRelationship = (rel: PlanRelationship) => {
-    setRecord((prev) => ({ ...prev, planRelationships: [...prev.planRelationships, rel] }));
-  };
-
-  const handleRemovePlanRelationship = (id: string) => {
-    setRecord((prev) => ({
-      ...prev,
-      planRelationships: prev.planRelationships.filter((r) => r.id !== id),
-    }));
-  };
-
   const handleUpdatePrivacy = (patch: Partial<ParticipantRecord['privacy']>) => {
     setRecord((prev) => ({ ...prev, privacy: { ...prev.privacy, ...patch } }));
   };
@@ -224,100 +209,125 @@ export default function App() {
         record={record}
         onSelectWorkspace={setWorkspace}
         onOpenUtility={() => setUtilityOpen(true)}
-        onToggleMobileCanvas={() => setMobileCanvasOpen((v) => !v)}
+        onOpenCanvas={() => setCanvasOpen(true)}
       />
 
-      <div className="fw-main-grid">
-        <main className="fw-stage">
-          {record.currentWorkspace === 'explore' && (
-            <ExploreLifeWorkspace
-              record={record}
-              onUpdateReflections={handleUpdateReflections}
-              onSetAreaIntention={handleSetAreaIntention}
-              onSetAreaNote={handleSetAreaNote}
-              onRenameArea={handleRenameArea}
-              onAddCustomArea={handleAddCustomArea}
-              onContinue={() => setWorkspace('discover')}
-            />
+      <main className="fw-stage">
+        {record.currentWorkspace === 'explore' && (
+          <ExploreLifeWorkspace
+            record={record}
+            onUpdateReflections={handleUpdateReflections}
+            onSetAreaIntention={handleSetAreaIntention}
+            onSetAreaNote={handleSetAreaNote}
+            onRenameArea={handleRenameArea}
+            onAddCustomArea={handleAddCustomArea}
+          />
+        )}
+
+        {record.currentWorkspace === 'discover' && (
+          <DiscoverPossibilitiesWorkspace
+            record={record}
+            onAddInspirationGoal={handleAddInspirationGoal}
+            onAddCustomGoal={handleAddCustomGoal}
+            onSelectGoal={handleSelectGoal}
+            onContinue={() => setWorkspace('concrete')}
+          />
+        )}
+
+        {record.currentWorkspace === 'concrete' && (
+          <MakeConcreteWorkspace
+            record={record}
+            onUpdateGoal={handleUpdateGoal}
+            onSelectGoal={handleSelectGoal}
+            onContinue={() => setWorkspace('patterns')}
+            onJumpToDiscover={() => setWorkspace('discover')}
+          />
+        )}
+
+        {record.currentWorkspace === 'patterns' && (
+          <RecognizePatternsWorkspace
+            record={record}
+            onUpdatePattern={handleUpdatePattern}
+            onUpsertGoalPatternLink={handleUpsertGoalPatternLink}
+          />
+        )}
+
+        {record.currentWorkspace === 'approach' && (
+          <FindApproachWorkspace
+            record={record}
+            onUpdateGoal={handleUpdateGoal}
+            onUpdatePattern={handleUpdatePattern}
+            onUpsertGoalPatternLink={handleUpsertGoalPatternLink}
+          />
+        )}
+
+        {record.currentWorkspace === 'compose' && (
+          <ComposeYearWorkspace
+            record={record}
+            onUpdateGoal={handleUpdateGoal}
+            onSelectGoalForEdit={(goalId) => {
+              handleSelectGoal(goalId);
+              setWorkspace('concrete');
+            }}
+            onUpdateYear={handleUpdateYear}
+            onUpdatePrivacy={handleUpdatePrivacy}
+            onAddAnotherGoal={() => setWorkspace('discover')}
+            onDownloadPdf={handleDownloadPdf}
+            onExportVulcan={handleExportVulcan}
+            pdfBusy={pdfBusy}
+          />
+        )}
+      </main>
+
+      {/* Thumb-friendly Sticky Consumer Bottom Dock */}
+      <nav className="fw-bottom-dock" aria-label="Step navigation">
+        <div className="fw-bottom-dock-inner">
+          {prevStep ? (
+            <button type="button" className="fw-btn fw-btn-sm" onClick={() => setWorkspace(prevStep.id)}>
+              <ArrowLeft size={15} />
+              <span>{prevStep.shortLabel}</span>
+            </button>
+          ) : (
+            <span style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>Private · Auto-saved</span>
           )}
 
-          {record.currentWorkspace === 'discover' && (
-            <DiscoverPossibilitiesWorkspace
-              record={record}
-              onAddInspirationGoal={handleAddInspirationGoal}
-              onAddCustomGoal={handleAddCustomGoal}
-              onSelectGoal={handleSelectGoal}
-              onBack={() => setWorkspace('explore')}
-              onContinue={() => setWorkspace('concrete')}
-            />
+          {nextStep ? (
+            <button
+              id="dock-next-step"
+              type="button"
+              className="fw-btn fw-btn-primary"
+              onClick={() => setWorkspace(nextStep.id)}
+            >
+              <span>Next: {nextStep.shortLabel}</span>
+              <ArrowRight size={15} />
+            </button>
+          ) : (
+            <button
+              id="dock-download-pdf"
+              type="button"
+              className="fw-btn fw-btn-primary"
+              disabled={record.goals.length === 0 || pdfBusy}
+              onClick={handleDownloadPdf}
+            >
+              <FileDown size={15} />
+              <span>{pdfBusy ? 'Composing…' : 'Download PDF'}</span>
+            </button>
           )}
+        </div>
+      </nav>
 
-          {record.currentWorkspace === 'concrete' && (
-            <MakeConcreteWorkspace
-              record={record}
-              onUpdateGoal={handleUpdateGoal}
-              onSelectGoal={handleSelectGoal}
-              onBack={() => setWorkspace('discover')}
-              onContinue={() => setWorkspace('patterns')}
-              onJumpToDiscover={() => setWorkspace('discover')}
-            />
-          )}
-
-          {record.currentWorkspace === 'patterns' && (
-            <RecognizePatternsWorkspace
-              record={record}
-              onUpdatePattern={handleUpdatePattern}
-              onUpsertGoalPatternLink={handleUpsertGoalPatternLink}
-              onBack={() => setWorkspace('concrete')}
-              onContinue={() => setWorkspace('approach')}
-            />
-          )}
-
-          {record.currentWorkspace === 'approach' && (
-            <FindApproachWorkspace
-              record={record}
-              onUpdateGoal={handleUpdateGoal}
-              onUpdatePattern={handleUpdatePattern}
-              onUpsertGoalPatternLink={handleUpsertGoalPatternLink}
-              onBack={() => setWorkspace('patterns')}
-              onContinue={() => setWorkspace('compose')}
-            />
-          )}
-
-          {record.currentWorkspace === 'compose' && (
-            <ComposeYearWorkspace
-              record={record}
-              onUpdateGoal={handleUpdateGoal}
-              onSelectGoalForEdit={(goalId) => {
-                handleSelectGoal(goalId);
-                setWorkspace('concrete');
-              }}
-              onUpdateYear={handleUpdateYear}
-              onAddPlanRelationship={handleAddPlanRelationship}
-              onRemovePlanRelationship={handleRemovePlanRelationship}
-              onUpdatePrivacy={handleUpdatePrivacy}
-              onAddAnotherGoal={() => setWorkspace('discover')}
-              onDownloadPdf={handleDownloadPdf}
-              onExportVulcan={handleExportVulcan}
-              pdfBusy={pdfBusy}
-              onBack={() => setWorkspace('approach')}
-            />
-          )}
-        </main>
-
-        <PersonalCanvas
-          record={record}
-          mobileOpen={mobileCanvasOpen}
-          onCloseMobile={() => setMobileCanvasOpen(false)}
-          onSelectWorkspace={setWorkspace}
-          onSelectGoal={(goalId) => {
-            handleSelectGoal(goalId);
-            setWorkspace('concrete');
-          }}
-          onDownloadPdf={handleDownloadPdf}
-          pdfBusy={pdfBusy}
-        />
-      </div>
+      <PersonalCanvas
+        record={record}
+        open={canvasOpen}
+        onClose={() => setCanvasOpen(false)}
+        onSelectWorkspace={setWorkspace}
+        onSelectGoal={(goalId) => {
+          handleSelectGoal(goalId);
+          setWorkspace('concrete');
+        }}
+        onDownloadPdf={handleDownloadPdf}
+        pdfBusy={pdfBusy}
+      />
 
       {utilityOpen && (
         <UtilityModal

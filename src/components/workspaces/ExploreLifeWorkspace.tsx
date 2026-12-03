@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, Compass, Edit3, Plus } from 'lucide-react';
+import { Edit3, Plus, Sparkles } from 'lucide-react';
+import { getAreaImage, HERO_WELCOME_IMAGE } from '../../content/media';
 import { getAllAreas } from '../../services/storage';
 import type { AreaIntention, LifeArea, ParticipantRecord } from '../../types/flowworks';
 
@@ -10,14 +11,13 @@ interface ExploreLifeWorkspaceProps {
   onSetAreaNote: (areaId: string, note: string) => void;
   onRenameArea: (areaId: string, newName: string) => void;
   onAddCustomArea: (area: LifeArea) => void;
-  onContinue: () => void;
 }
 
 const INTENTION_OPTIONS: Array<{ value: AreaIntention; label: string }> = [
-  { value: 'keep', label: 'Keep as it is' },
-  { value: 'improve', label: 'Improve something' },
-  { value: 'explore', label: 'Explore what I want' },
-  { value: 'later', label: 'Leave for later' },
+  { value: 'keep', label: 'Keep' },
+  { value: 'improve', label: 'Improve' },
+  { value: 'explore', label: 'Explore' },
+  { value: 'later', label: 'Later' },
 ];
 
 export function ExploreLifeWorkspace({
@@ -27,17 +27,13 @@ export function ExploreLifeWorkspace({
   onSetAreaNote,
   onRenameArea,
   onAddCustomArea,
-  onContinue,
 }: ExploreLifeWorkspaceProps) {
   const allAreas = getAllAreas(record);
-  const chosenCount = Object.keys(record.lifeAreaIntentions).length;
-
   const [showWarmup, setShowWarmup] = useState(false);
   const [editingAreaId, setEditingAreaId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [showAddArea, setShowAddArea] = useState(false);
   const [newAreaName, setNewAreaName] = useState('');
-  const [newAreaTagline, setNewAreaTagline] = useState('');
 
   const handleAddAreaSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,56 +41,70 @@ export function ExploreLifeWorkspace({
     onAddCustomArea({
       id: `custom-area-${Date.now().toString(36)}`,
       name: newAreaName.trim(),
-      tagline: newAreaTagline.trim() || 'Personal life lens',
-      description: 'Custom area added for your own life map.',
-      reflectionPrompt: 'What feels most alive here right now?',
+      tagline: 'Your own life lens',
+      description: 'Custom area added to your personal canvas.',
+      reflectionPrompt: 'What feels most alive here?',
       accentHex: '#352238',
       isCustom: true,
     });
     setNewAreaName('');
-    setNewAreaTagline('');
     setShowAddArea(false);
   };
 
   return (
     <section aria-labelledby="ws-explore-title">
-      <div className="fw-workspace-header">
-        <div className="fw-eyebrow">
-          <Compass size={14} />
-          Workspace 1 of 6 · Explore your life
+      {/* Warm Consumer Editorial Hero Cover */}
+      <div className="fw-hero-card">
+        <img src={HERO_WELCOME_IMAGE} alt="" className="fw-hero-img" />
+        <div className="fw-hero-scrim" />
+        <div className="fw-hero-content">
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
+              textTransform: 'uppercase',
+              letterSpacing: '0.1em',
+              color: '#D4BFE2',
+              marginBottom: 10,
+            }}
+          >
+            <Sparkles size={13} />
+            Flowworks · {record.planningYear}
+          </div>
+          <h1 id="ws-explore-title" className="fw-hero-title">
+            Design a year that fits how you actually live.
+          </h1>
+          <p className="fw-hero-sub">
+            Tap the areas of life that feel alive right now—keeping something good is just as meaningful as starting
+            something new.
+          </p>
+          <div style={{ marginTop: 16 }}>
+            <button
+              id="btn-toggle-warmup"
+              type="button"
+              className="fw-btn fw-btn-sm"
+              style={{
+                background: 'rgba(244, 239, 231, 0.16)',
+                borderColor: 'rgba(244, 239, 231, 0.35)',
+                color: '#fff',
+                backdropFilter: 'blur(8px)',
+              }}
+              onClick={() => setShowWarmup((v) => !v)}
+            >
+              {showWarmup ? 'Hide reflection warmup' : 'Optional: 4 quick reflection prompts'}
+            </button>
+          </div>
         </div>
-        <h1 id="ws-explore-title" className="fw-title">
-          Where does your attention belong in {record.planningYear}?
-        </h1>
-        <p className="fw-subtitle">
-          These eight lenses are adaptable starting points—not a test or a score. Maintaining something good is just as
-          valid as starting an improvement project. Skip, rename, or add lenses anytime.
-        </p>
       </div>
 
-      {/* Approachable optional opening prompts */}
-      <div className="fw-card" style={{ marginBottom: 20, background: 'var(--bg-surface)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <p className="fw-section-label" style={{ marginBottom: 2 }}>
-              Optional Opening Prompts (10-min warmup)
-            </p>
-            <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-              Four quick questions to notice what is already working and what wants room—skip if you already know.
-            </div>
-          </div>
-          <button
-            id="btn-toggle-warmup"
-            type="button"
-            className="fw-btn fw-btn-sm"
-            onClick={() => setShowWarmup((v) => !v)}
-          >
-            {showWarmup ? 'Hide prompts' : 'Open 4 warmup prompts'}
-          </button>
-        </div>
-
-        {showWarmup && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginTop: 14 }}>
+      {/* Optional Warmup Drawer */}
+      {showWarmup && (
+        <div className="fw-card" style={{ marginBottom: 22 }}>
+          <p className="fw-section-label">A calm 2-minute check-in</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
             {(
               [
                 ['preserve', 'What is going well that you want to preserve?'],
@@ -104,13 +114,13 @@ export function ExploreLifeWorkspace({
               ] as const
             ).map(([key, label]) => (
               <div key={key}>
-                <label htmlFor={`warmup-${key}`} style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 5 }}>
+                <label htmlFor={`warmup-${key}`} style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
                   {label}
                 </label>
                 <textarea
                   id={`warmup-${key}`}
                   className="fw-textarea"
-                  style={{ minHeight: 62, fontSize: 13 }}
+                  style={{ minHeight: 68, fontSize: 13.5 }}
                   placeholder="A few honest words…"
                   value={record.openingReflections[key]}
                   onChange={(e) => onUpdateReflections(key, e.target.value)}
@@ -118,11 +128,11 @@ export function ExploreLifeWorkspace({
               </div>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* 8 Adaptable Life Areas + Custom */}
-      <div className="fw-areas-grid">
+      {/* Magazine-style Photo Card Grid for the 8 Life Lenses */}
+      <div className="fw-photo-grid">
         {allAreas.map((area) => {
           const current = record.lifeAreaIntentions[area.id];
           const isRenaming = editingAreaId === area.id;
@@ -130,16 +140,18 @@ export function ExploreLifeWorkspace({
           return (
             <article
               key={area.id}
-              className={`fw-card fw-card-interactive fw-area-card ${current ? 'is-selected' : ''}`}
+              className={`fw-photo-card ${current ? 'is-selected' : ''}`}
             >
-              <div className="fw-area-top">
-                <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="fw-photo-media">
+                <img src={getAreaImage(area.id)} alt={area.name} loading="lazy" />
+                <div className="fw-photo-scrim" />
+                <div className="fw-photo-overlay">
                   {isRenaming ? (
-                    <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+                    <div style={{ display: 'flex', gap: 6 }}>
                       <input
                         type="text"
                         className="fw-input"
-                        style={{ padding: '4px 8px', fontSize: 14 }}
+                        style={{ minHeight: 34, padding: '4px 10px', fontSize: 14, color: 'var(--ink-primary)' }}
                         value={renameDraft}
                         onChange={(e) => setRenameDraft(e.target.value)}
                         onKeyDown={(e) => {
@@ -162,112 +174,102 @@ export function ExploreLifeWorkspace({
                       </button>
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <h2 className="fw-area-title">{area.name}</h2>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 500, margin: 0, color: '#fff' }}>
+                        {area.name}
+                      </h2>
                       <button
                         type="button"
-                        className="fw-btn fw-btn-ghost fw-btn-sm"
-                        style={{ padding: '2px 5px' }}
-                        title="Rename this life lens"
-                        aria-label={`Rename ${area.name}`}
                         onClick={() => {
                           setEditingAreaId(area.id);
                           setRenameDraft(area.name);
                         }}
+                        aria-label={`Rename ${area.name}`}
+                        style={{
+                          border: 'none',
+                          background: 'rgba(255,255,255,0.18)',
+                          color: '#fff',
+                          borderRadius: 999,
+                          width: 28,
+                          height: 28,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
                       >
-                        <Edit3 size={12} />
+                        <Edit3 size={13} />
                       </button>
                     </div>
                   )}
-                  <p className="fw-area-desc">{area.tagline}</p>
+                  <p style={{ margin: '3px 0 0', fontSize: 13, color: 'rgba(244, 239, 231, 0.88)', lineHeight: 1.35 }}>
+                    {area.tagline}
+                  </p>
                 </div>
-                <span className="fw-area-dot" style={{ background: area.accentHex }} aria-hidden="true" />
               </div>
 
-              <div className="fw-intent-group-4" role="group" aria-label={`Intention for ${area.name}`}>
-                {INTENTION_OPTIONS.map((opt) => {
-                  const isActive = current?.intention === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      id={`area-${area.id}-${opt.value}`}
-                      type="button"
-                      className={`fw-intent-btn ${isActive ? `is-${opt.value}` : ''}`}
-                      onClick={() => onSetAreaIntention(area.id, isActive ? null : opt.value)}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="fw-photo-body">
+                <div className="fw-intent-pills" role="group" aria-label={`Intention for ${area.name}`}>
+                  {INTENTION_OPTIONS.map((opt) => {
+                    const isActive = current?.intention === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        id={`area-${area.id}-${opt.value}`}
+                        type="button"
+                        className={`fw-intent-btn ${isActive ? `is-${opt.value}` : ''}`}
+                        onClick={() => onSetAreaIntention(area.id, isActive ? null : opt.value)}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-              {current && (
-                <input
-                  type="text"
-                  className="fw-input"
-                  style={{ fontSize: 13, padding: '8px 10px' }}
-                  placeholder={area.reflectionPrompt}
-                  value={current.note}
-                  onChange={(e) => onSetAreaNote(area.id, e.target.value)}
-                  aria-label={`Note for ${area.name}`}
-                />
-              )}
+                {current && (
+                  <input
+                    type="text"
+                    className="fw-input"
+                    style={{ minHeight: 38, fontSize: 13.5, padding: '7px 12px' }}
+                    placeholder={area.reflectionPrompt}
+                    value={current.note}
+                    onChange={(e) => onSetAreaNote(area.id, e.target.value)}
+                    aria-label={`Brief note for ${area.name}`}
+                  />
+                )}
+              </div>
             </article>
           );
         })}
-
-        {/* Add Custom Area Card */}
-        <article className="fw-card" style={{ background: 'var(--bg-surface)', borderStyle: 'dashed', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          {!showAddArea ? (
-            <button
-              type="button"
-              className="fw-btn fw-btn-ghost"
-              style={{ height: '100%', minHeight: 110, flexDirection: 'column', gap: 6 }}
-              onClick={() => setShowAddArea(true)}
-            >
-              <Plus size={18} />
-              <span>Add your own life lens</span>
-              <span style={{ fontSize: 12, fontWeight: 400, color: 'var(--ink-muted)' }}>
-                e.g., Creative venture, Caregiving, Adventure
-              </span>
-            </button>
-          ) : (
-            <form onSubmit={handleAddAreaSubmit} style={{ display: 'grid', gap: 8 }}>
-              <p className="fw-section-label" style={{ margin: 0 }}>New life lens</p>
-              <input
-                type="text"
-                className="fw-input"
-                placeholder="Name (e.g., Caregiving & Family)"
-                value={newAreaName}
-                onChange={(e) => setNewAreaName(e.target.value)}
-                required
-              />
-              <input
-                type="text"
-                className="fw-input"
-                placeholder="Short description (optional)"
-                value={newAreaTagline}
-                onChange={(e) => setNewAreaTagline(e.target.value)}
-              />
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button type="submit" className="fw-btn fw-btn-sm fw-btn-primary">Add lens</button>
-                <button type="button" className="fw-btn fw-btn-sm" onClick={() => setShowAddArea(false)}>Cancel</button>
-              </div>
-            </form>
-          )}
-        </article>
       </div>
 
-      <div className="fw-stage-footer">
-        <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-          {chosenCount === 0
-            ? 'Mark any lenses that feel relevant—or skip straight to browse examples and possibilities.'
-            : `${chosenCount} life ${chosenCount === 1 ? 'lens' : 'lenses'} noted on your personal canvas.`}
-        </div>
-        <button id="btn-explore-continue" type="button" className="fw-btn fw-btn-primary" onClick={onContinue}>
-          Discover possibilities
-          <ArrowRight size={15} />
-        </button>
+      {/* Add custom area quietly below */}
+      <div style={{ marginTop: 18, textAlign: 'center' }}>
+        {!showAddArea ? (
+          <button type="button" className="fw-btn fw-btn-sm fw-btn-ghost" onClick={() => setShowAddArea(true)}>
+            <Plus size={14} />
+            Add your own life lens
+          </button>
+        ) : (
+          <form
+            onSubmit={handleAddAreaSubmit}
+            className="fw-card"
+            style={{ maxWidth: 420, margin: '0 auto', display: 'flex', gap: 8, padding: 14 }}
+          >
+            <input
+              type="text"
+              className="fw-input"
+              placeholder="e.g., Caregiving, Adventure…"
+              value={newAreaName}
+              onChange={(e) => setNewAreaName(e.target.value)}
+              required
+              autoFocus
+            />
+            <button type="submit" className="fw-btn fw-btn-sm fw-btn-primary">Add</button>
+            <button type="button" className="fw-btn fw-btn-sm fw-btn-ghost" onClick={() => setShowAddArea(false)}>
+              Cancel
+            </button>
+          </form>
+        )}
       </div>
     </section>
   );

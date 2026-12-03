@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Layers, Link2, Plus, Sparkles, X } from 'lucide-react';
+import { Check, Layers, Link2, Plus, Sparkles, X } from 'lucide-react';
 import { getInspirationById } from '../../content/goalInspirations';
 import { PATTERN_PROMPTS } from '../../content/patterns';
 import { getActiveGoal } from '../../services/storage';
@@ -66,8 +66,6 @@ interface FindApproachWorkspaceProps {
     patternId: string,
     updater: (prev: GoalPatternLink | undefined) => GoalPatternLink | null,
   ) => void;
-  onBack: () => void;
-  onContinue: () => void;
 }
 
 export function FindApproachWorkspace({
@@ -75,8 +73,6 @@ export function FindApproachWorkspace({
   onUpdateGoal,
   onUpdatePattern,
   onUpsertGoalPatternLink,
-  onBack,
-  onContinue,
 }: FindApproachWorkspaceProps) {
   const goal = getActiveGoal(record);
   const [connectionsHint, setConnectionsHint] = useState<SurfaceConnectionsResponse | null>(null);
@@ -567,17 +563,6 @@ export function FindApproachWorkspace({
             {goal.approach.confirmed ? 'Approach confirmed' : 'Confirm this approach'}
           </button>
         </div>
-      </div>
-
-      <div className="fw-stage-footer">
-        <button type="button" className="fw-btn" onClick={onBack}>
-          <ArrowLeft size={15} />
-          Recognize patterns
-        </button>
-        <button id="btn-approach-continue" type="button" className="fw-btn fw-btn-primary" onClick={onContinue}>
-          Compose {record.planningYear} & PDF
-          <ArrowRight size={15} />
-        </button>
       </div>
     </section>
   );
