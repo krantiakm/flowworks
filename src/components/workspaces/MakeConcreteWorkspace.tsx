@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { getInspirationById } from '../../content/goalInspirations';
-import { getAreaImage } from '../../content/media';
+import { getGoalImage } from '../../content/media';
 import { getActiveGoal, getAllAreas } from '../../services/storage';
 import { assistService, type ClarifyResponse } from '../../services/assist';
 import type { GoalInterpretation, GoalRecord, ParticipantRecord } from '../../types/flowworks';
@@ -211,7 +211,7 @@ export function MakeConcreteWorkspace({
       {/* PART 1: VISUAL KEEPSAKE GOAL POSTCARD */}
       <div className="fw-keepsake-card">
         <div className="fw-keepsake-banner">
-          <img src={getAreaImage(goal.areaIds[0])} alt="" />
+          <img src={getGoalImage(goal.inspirationId || goal.id, goal.areaIds[0])} alt="" />
           <div className="fw-photo-scrim" />
           <div
             className="fw-photo-overlay"

@@ -1,5 +1,5 @@
 import { Compass, FileDown, X } from 'lucide-react';
-import { getAreaImage } from '../content/media';
+import { getGoalImage } from '../content/media';
 import { getActiveGoal, getAllAreas } from '../services/storage';
 import type { ParticipantRecord, WorkspaceId } from '../types/flowworks';
 
@@ -77,7 +77,7 @@ export function PersonalCanvas({
             </p>
           ) : (
             <div style={{ display: 'grid', gap: 10 }}>
-              {record.goals.map((g) => {
+              {record.goals.map((g, idx) => {
                 const isCurrent = activeGoal?.id === g.id;
                 return (
                   <button
@@ -100,7 +100,7 @@ export function PersonalCanvas({
                     }}
                   >
                     <img
-                      src={getAreaImage(g.areaIds[0])}
+                      src={getGoalImage(g.inspirationId || g.id, g.areaIds[0], idx)}
                       alt=""
                       style={{
                         width: 56,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Bookmark, BookmarkCheck, Plus, Search, Sparkles } from 'lucide-react';
 import { GOAL_INSPIRATIONS } from '../../content/goalInspirations';
-import { getAreaImage } from '../../content/media';
+import { getGoalImage } from '../../content/media';
 import { getAllAreas } from '../../services/storage';
 import type { GoalInspiration, ParticipantRecord } from '../../types/flowworks';
 
@@ -167,7 +167,7 @@ export function DiscoverPossibilitiesWorkspace({
 
       {/* Visual Story Card Grid */}
       <div className="fw-photo-grid">
-        {filteredInspirations.map((insp) => {
+        {filteredInspirations.map((insp, idx) => {
           const area = allAreas.find((a) => a.id === insp.areaId);
           const existingGoal = record.goals.find((g) => g.inspirationId === insp.id);
           const isActive = existingGoal && record.activeGoalId === existingGoal.id;
@@ -175,7 +175,7 @@ export function DiscoverPossibilitiesWorkspace({
           return (
             <article key={insp.id} className={`fw-photo-card ${isActive ? 'is-selected' : ''}`}>
               <div className="fw-photo-media" style={{ aspectRatio: '16 / 8' }}>
-                <img src={getAreaImage(insp.areaId)} alt="" loading="lazy" />
+                <img src={getGoalImage(insp.id, insp.areaId, idx)} alt="" loading="lazy" />
                 <div className="fw-photo-scrim" />
                 <div className="fw-photo-overlay" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#F4EFE7' }}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Database, FileDown, Plus, Sparkles, X } from 'lucide-react';
-import { getAreaImage, HERO_WELCOME_IMAGE } from '../../content/media';
+import { getGoalImage, HERO_WELCOME_IMAGE } from '../../content/media';
 import { getAllAreas } from '../../services/storage';
 import type {
   GoalRecord,
@@ -220,12 +220,12 @@ export function ComposeYearWorkspace({
 
       {/* Photographic Goal Cards */}
       <div className="fw-photo-grid" style={{ marginBottom: 18 }}>
-        {record.goals.map((g) => {
+        {record.goals.map((g, idx) => {
           const areaName = allAreas.find((a) => a.id === g.areaIds[0])?.name || 'Focus';
           return (
             <article key={g.id} className="fw-photo-card">
               <div className="fw-photo-media" style={{ aspectRatio: '16 / 7' }}>
-                <img src={getAreaImage(g.areaIds[0])} alt="" loading="lazy" />
+                <img src={getGoalImage(g.inspirationId || g.id, g.areaIds[0], idx)} alt="" loading="lazy" />
                 <div className="fw-photo-scrim" />
                 <div className="fw-photo-overlay" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, textTransform: 'uppercase', color: '#F4EFE7' }}>
